@@ -1,0 +1,181 @@
+{% extends "admin/base.html" %} {% block header %}
+<h2>{% block title %} Data Kata Kunci {% endblock title %}</h2>
+{% endblock header %} {% block content %} 
+    <!-- Page Wrapper -->
+    <div id="wrapper">
+      <!-- Sidebar -->
+      <ul class="navbar-nav sidebar sidebar-dark accordion" id="accordionSidebar" style="background-color: #7B4019">
+        <!-- Sidebar - Brand -->
+        <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+          <div class="sidebar-brand-icon rotate-n-15">
+            <i class="fas fa-mug-hot"></i>
+          </div>
+          <div class="sidebar-brand-text mx-3 text-black"><span style="color: #FFBF78">Kedai Kopi</span> Rekomendasi</div>
+        </a>
+
+        <!-- Divider -->
+        <hr class="sidebar-divider my-0" />
+
+        <!-- Nav Item - Dashboard -->
+        <li class="nav-item">
+          <a class="nav-link" href="/admin">
+            <i class="fas fa-fw fa-tachometer-alt"></i>
+            <span>Dashboard</span></a
+          >
+        </li>
+
+        <!-- Divider -->
+        <hr class="sidebar-divider" />
+
+        <!-- Heading -->
+        <div class="sidebar-heading">Menu</div>
+
+        <!-- Nav Item - Pages Collapse Menu -->
+        <li class="nav-item">
+          <a class="nav-link collapsed" href="/admin/pengguna" aria-expanded="true" aria-controls="collapseTwo">
+            <i class="fas fa-fw fa-user"></i>
+            <span>Pengguna</span>
+          </a>
+          <a class="nav-link collapsed" href="/admin/coffeeshops" aria-expanded="true" aria-controls="collapseTwo">
+            <i class="fas fa-fw fa-mug-hot"></i>
+            <span>Kedai Kopi</span>
+          </a>
+          <a class="nav-link collapsed" href="/admin/keywords" aria-expanded="true" aria-controls="collapseTwo">
+            <i class="fas fa-fw fa-star"></i>
+            <span>Kata Kunci</span>
+          </a>
+          <a class="nav-link collapsed" href="/admin/review" aria-expanded="true" aria-controls="collapseTwo">
+            <i class="fas fa-fw fa-book"></i>
+            <span>Dataset</span>
+          </a>
+          <a class="nav-link collapsed" href="/logout" aria-expanded="true" aria-controls="collapseTwo">
+            <i class="fas fa-fw fa-door-open"></i>
+            <span>Logout</span>
+          </a>
+        </li>
+
+        <!-- Divider -->
+        <hr class="sidebar-divider d-none d-md-block" />
+
+        <!-- Sidebar Toggler (Sidebar) -->
+        <div class="text-center d-none d-md-inline">
+          <button class="rounded-circle border-0" id="sidebarToggle"></button>
+        </div>
+      </ul>
+      <!-- End of Sidebar -->
+
+      <!-- Content Wrapper -->
+      <div id="content-wrapper" class="d-flex flex-column">
+        <!-- Main Content -->
+        <div id="content">
+          <!-- Topbar -->
+          <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+            <!-- Sidebar Toggle (Topbar) -->
+            <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+              <i class="fa fa-bars"></i>
+            </button>
+
+            <li class="nav-item d-flex align-items-center">
+                <img src="{{ url_for('static', filename='img/logo3.png') }}" alt="logo" style="height: 40px;">
+                <h3 class="font-weight-bold text-black mb-0 ml-2">Universitas Malikussaleh</h3>
+              </li>
+
+            <!-- Topbar Navbar -->
+            <ul class="navbar-nav ml-auto">
+              <!-- Nav Item - Search Dropdown (Visible Only XS) -->
+              <li class="nav-item dropdown no-arrow d-sm-none">
+                <a class="nav-link dropdown-toggle" href="#" id="searchDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                  <i class="fas fa-search fa-fw"></i>
+                </a>
+                <!-- Dropdown - Messages -->
+                <div class="dropdown-menu dropdown-menu-right p-3 shadow animated--grow-in" aria-labelledby="searchDropdown">
+                  <form class="form-inline mr-auto w-100 navbar-search">
+                    <div class="input-group">
+                      <input type="text" class="form-control bg-light border-0 small" placeholder="Search for..." aria-label="Search" aria-describedby="basic-addon2" />
+                      <div class="input-group-append">
+                        <button class="btn btn-primary" type="button">
+                          <i class="fas fa-search fa-sm"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </li>
+            </ul>
+          </nav>
+          <!-- End of Topbar -->
+
+          <div class="container mt-2">
+            <h4 class="font-weight-bold text-black">Hasil Perhitungan Kata Kunci</h4>
+          
+            <!-- Tombol Hitung TF-IDF -->
+             <div class="d-flex align-items-center">
+              <form action="{{ url_for('hitungTFIDF') }}" method="POST">
+              <button type="submit" class="btn btn-primary mb-3">Hitung TF-IDF</button>
+            </form>
+
+            <form action="{{ url_for('deletePerhitungan') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus semua data kata kunci?');">
+              <button type="submit" class="btn btn-danger mb-3 ml-2">
+                🗑 Hapus Kata Kunci
+              </button>
+            </form>
+            </div>
+            
+            <!-- Tabel hasil perhitungan -->
+            <table id="tabelBobot" class="table table-bordered table-striped table-hover">
+              <thead class="table-dark">
+                <tr>
+                  <th class="text-center">No</th>
+                  <th class="text-center">Kata Kunci</th>
+                  <th class="text-center">TF</th>
+                  <th class="text-center">IDF</th>
+                  <th class="text-center">Nilai TF-IDF</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for perhitungan in perhitungans %}
+                <tr>
+                  <td class="text-center">{{ loop.index }}</td>
+                  <td class="text-center">{{ perhitungan.keyword.keyword }}</td>
+                  <td class="text-center">{{ "%.5f"|format(perhitungan.tf) }}</td>
+                  <td class="text-center">{{ "%.5f"|format(perhitungan.idf) }}</td>
+                  <td class="text-center">{{ "%.5f"|format(perhitungan.bobot_tfidf) }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+
+            <div class="mt-2">
+              <h4 class="font-weight-bold text-black text-center mt-5">Grafik 20 Kata Kunci</h4>
+              <canvas id="tfidfChart" height="100"></canvas>
+            </div>
+          </div>
+
+          
+          
+
+
+          <!-- /.container-fluid -->
+        </div>
+        <!-- End of Main Content -->
+
+        <!-- Footer -->
+        <footer class="sticky-footer bg-white">
+          <div class="container my-auto">
+            <div class="copyright text-center my-auto">
+              <span>Copyright &copy; Muhammad <span style="color:#FFBF78">Arrayyan</span> 2025</span>
+            </div>
+          </div>
+        </footer>
+        <!-- End of Footer -->
+      </div>
+      <!-- End of Content Wrapper -->
+    </div>
+    <!-- End of Page Wrapper -->
+
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded" href="#page-top">
+      <i class="fas fa-angle-up"></i>
+    </a>
+    {% endblock content %}
+    

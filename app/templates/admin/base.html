@@ -1,0 +1,124 @@
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+
+    <title>Kedai Kopi</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Custom fonts for this template-->
+    <link href="{{ url_for('static', filename='vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet" type="text/css" />
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.2/css/dataTables.dataTables.css" />
+
+    <!-- Custom styles for this template-->
+    <link href="{{ url_for('static', filename='css/sb-admin-2.min.css') }}" rel="stylesheet" />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: white;
+      }
+    </style>
+  </head>
+<body id="page-top">
+
+    {% block content %}
+      
+  {% endblock content %}
+    
+</body>
+    <!-- Bootstrap core JavaScript-->
+    <!-- Bootstrap Bundle (with Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='vendor/jquery/jquery.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+
+    <!-- Core plugin JavaScript-->
+    <script src="{{ url_for('static', filename='vendor/jquery-easing/jquery.easing.min.js') }}"></script>
+
+    <!-- Custom scripts for all pages-->
+    <script src="{{ url_for('static', filename='js/sb-admin-2.min.js') }}"></script>
+
+    <!-- Page level plugins -->
+    <script src="{{ url_for('static', filename='vendor/chart.js/Chart.min.js') }}"></script>
+
+    <!-- Page level custom scripts -->
+    <script src="{{url_for('static', filename='js/demo/chart-area-demo.js') }}"></script>
+    <script src="{{url_for('static', filename='js/demo/chart-pie-demo.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.min.js"></script>
+<script>
+  $(document).ready(function () {
+    $('#tabelBobot').DataTable();
+  });
+</script>
+
+<script>
+  $(document).ready(function () {
+    $('#tabelKedai').DataTable();
+  });
+</script>
+
+<script>
+  $(document).ready(function () {
+    $('#tabelPengguna').DataTable();
+  });
+</script>
+
+<script>
+  $(document).ready(function () {
+    $('#tabelReview').DataTable();
+  });
+</script>
+
+{% if labels and data %}
+<script>
+  const labels = JSON.parse('{{ labels | tojson | safe }}');
+  const data = JSON.parse('{{ data | tojson | safe }}');
+
+  const backgroundColors = [
+  '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',
+  '#FF9F40', '#26A69A', '#8D6E63', '#D4E157', '#BA68C8',
+  '#F06292', '#64B5F6', '#FFD54F', '#81C784', '#E57373',
+  '#4DD0E1', '#9575CD', '#AED581', '#FDD835', '#7986CB'
+];
+
+// Potong agar sesuai panjang data
+const colors = backgroundColors.slice(0, data.length);
+
+  const tfidfCtx = document.getElementById('tfidfChart').getContext('2d');
+  new Chart(tfidfCtx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Nilai TF-IDF',
+        data: data,
+        backgroundColor: colors,
+        borderColor: colors,
+        borderWidth: 1
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      scales: {
+        x: {
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: 'Nilai TF-IDF'
+          }
+        }
+      }
+    }
+  });
+</script>
+{% endif %}
+</html>

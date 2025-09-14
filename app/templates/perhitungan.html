@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+        <title>{% block title %}Perhitungan Manual{% endblock title %}</title>
+        <style>
+          @import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+          
+          @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap');
+
+          @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+    
+          body {
+            font-family: "Poppins", sans-serif;
+            background-color: #343131;
+          }
+
+          .font-caveat {
+            font-family: 'Caveat', cursive;
+          }
+
+          .font-pacifico {
+            font-family: 'Pacifico', cursive;
+          }
+        </style>
+   
+</head>
+<body class="p-8 bg-[#D8A25E]">
+     
+    <p class="text-gray-800 mb-4">
+  Kata kunci terpilih: <strong class="text-black">{{ selected_keywords | join(', ') }}</strong>
+</p>
+<h2 class="text-lg font-bold text-gray-800 mb-2">Tabel Bobot</h2>
+  <table class="min-w-full text-sm text-[#EEDF7A] text-left bg-[#A04747]">
+  <thead class="bg-[#EEDF7A]">
+    <tr>
+      <th class="px-4 py-2 text-gray-800">No</th>
+      <th class="px-4 py-2 text-gray-800">Nama Kedai</th>
+      <th class="px-4 py-2 text-gray-800">Kata Kunci & Frekuensi</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for item in hasil %}
+    <tr class="border-b">
+      <td class="px-4 py-2">{{ item.no }}</td>
+      <td class="px-4 py-2">{{ item.nama_kedai }}</td>
+      <td class="px-4 py-2">
+        {% for k, v in item.frekuensi_kata.items() %}
+          <span class="inline-block font-medium">{{ k }}</span>: {{ v }}
+          {% if not loop.last %}, {% endif %}
+        {% endfor %}
+      </td>
+    </tr>
+  {% endfor %}
+    </tbody>
+
+</table>
+<hr class="my-8 border-t-2 border-black">
+
+<!-- Perhitungan TF -->
+<h2 class="text-lg font-bold text-gray-800 mt-10 mb-2">2. Tabel TF (Term Frequency)</h2>
+
+<table class="min-w-full text-sm text-[#EEDF7A] text-left mb-10 bg-[#A04747]">
+  <thead class="bg-[#EEDF7A]">
+    <tr>
+      <th class="px-4 py-2 text-gray-800">No</th>
+      <th class="px-4 py-2 text-gray-800">Nama Kedai</th>
+      {% for keyword in selected_keywords %}
+        <th class="px-4 py-2 text-gray-800">{{ keyword }}</th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in tf_table %}
+      <tr class="border-b">
+        <td class="px-4 py-2">{{ row.no }}</td>
+        <td class="px-4 py-2">{{ row.nama_kedai }}</td>
+        {% for keyword in selected_keywords %}
+          <td class="px-4 py-2">{{ row[keyword] }}</td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<hr class="my-8 border-t-2 border-black">
+
+<h3 class="text-lg font-bold text-[#EEDF7A] mt-10 mb-2">3. Tabel IDF</h3>
+<table class="min-w-full text-sm text-[#EEDF7A] text-left mb-10 bg-[#A04747]">
+  <thead class="bg-[#EEDF7A]">
+    <tr>
+      <th class="px-4 py-2 text-gray-800">Keyword</th>
+      <th class="px-4 py-2 text-gray-800">DF</th>
+      <th class="px-4 py-2 text-gray-800">IDF</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in idf_table %}
+      <tr class="border-b">
+        <td class="px-4 py-2">{{ row.keyword }}</td>
+        <td class="px-4 py-2">{{ row.df }}</td>
+        <td class="px-4 py-2">{{ row.idf }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<hr class="my-8 border-t-2 border-black">
+
+<!-- Tabel Perhitungan TFIDF -->
+ <h2 class="text-lg font-bold text-gray-800 mt-10 mb-2">4. Tabel TF-IDF</h2>
+<div class="overflow-x-auto mb-8">
+  <table class="min-w-full text-sm text-[#EEDF7A] bg-[#A04747] text-left rounded shadow">
+    <thead class="bg-[#EEDF7A]">
+      <tr>
+        <th class="px-4 py-2 text-gray-800">No</th>
+        <th class="px-4 py-2 text-gray-800">Nama Kedai</th>
+        {% for keyword in selected_keywords %}
+          <th class="px-4 py-2 text-gray-800">{{ keyword }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in tfidf_table %}
+        <tr class="border-b">
+          <td class="px-4 py-2">{{ row.no }}</td>
+          <td class="px-4 py-2">{{ row.nama_kedai }}</td>
+          {% for keyword in selected_keywords %}
+            <td class="px-4 py-2">{{ row[keyword] }}</td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<hr class="my-8 border-t-2 border-black">
+
+
+<!-- Perhitungan Skalar -->
+<h2 class="text-xl font-bold mt-8 mb-4 text-gray-800">5. Tabel Perkalian Skalar</h2>
+<table class="min-w-full text-sm text-left text-[#EEDF7A] bg-[#A04747] rounded">
+  <thead class="bg-[#EEDF7A]">
+    <tr>
+        <th class="px-4 py-2 text-gray-800">No</th>
+      <th class="px-4 py-2 text-gray-800">Nama Kedai</th>
+      {% for k in selected_keywords %}
+        <th class="px-4 py-2 text-gray-800">{{ k }}</th>
+      {% endfor %}
+      <th class="px-4 py-2 font-bold text-gray-800">Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in skalar_table %}
+    <tr class="border-b">
+        <td class="px-4 py-2">{{ row.no }}</td>
+      <td class="px-4 py-2 font-semibold">{{ row.nama_kedai }}</td>
+      {% for k in selected_keywords %}
+        <td class="px-4 py-2">{{ row.skor[k] }}</td>
+      {% endfor %}
+      <td class="px-4 py-2 font-bold">{{ row.total }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<hr class="my-8 border-t-2 border-black">
+
+<!-- Perhitungan Panjang Vektor -->
+ <h2 class="text-lg font-bold mt-10 mb-3 text-gray-800">6. TabelPanjang Vektor</h2>
+
+<table class="min-w-full text-sm text-left text-[#EEDF7A] bg-[#A04747] rounded">
+  <thead class="bg-[#EEDF7A]">
+    <tr>
+      <th class="px-4 py-2 text-gray-800">No</th>
+      <th class="px-4 py-2 text-gray-800">Nama</th>
+      {% for k in selected_keywords %}
+        <th class="px-4 py-2 text-gray-800">{{ k }}</th>
+      {% endfor %}
+      <th class="px-4 py-2 text-gray-800">Total</th>
+      <th class="px-4 py-2 text-gray-800">Akar</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in panjang_vektor %}
+    <tr class="border-b">
+      <td class="px-4 py-2">{{ row.no }}</td>
+      <td class="px-4 py-2">{{ row.nama_kedai }}</td>
+      {% for k in selected_keywords %}
+        <td class="px-4 py-2">{{ row.panjang_per_kata[k] }}</td>
+      {% endfor %}
+      <td class="px-4 py-2">{{ row.total }}</td>
+      <td class="px-4 py-2">{{ row.akar }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<hr class="my-8 border-t-2 border-black">
+
+<!-- Perhitungan Cosine Similarity & Perangkingan -->
+ <h2 class="text-xl font-bold mt-8 mb-2 text-gray-800">Tabel Cosine Similarity</h2>
+<table class="min-w-full text-sm text-left text-[#EEDF7A] bg-[#A04747] rounded mb-8">
+  <thead class="bg-[#EEDF7A]">
+    <tr>
+      <th class="px-4 py-2 text-gray-800">No</th>
+      <th class="px-4 py-2 text-gray-800">Nama Kedai</th>
+      <th class="px-4 py-2 text-gray-800">Skor Kemiripan</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in ranking_table %}
+    <tr class="border-b">
+      <td class="px-4 py-2">{{ row.no }}</td>
+      <td class="px-4 py-2 font-medium">{{ row.nama_kedai }}</td>
+      <td class="px-4 py-2">{{ row.skor_kemiripan }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<hr class="my-8 border-t-2 border-black">
+
+<canvas id="similarityChart" height="100"></canvas>
+
+<div class="mt-10 text-center">
+  <a href="{{ url_for('index') }}" class="inline-block bg-[#A04747] text-white font-semibold py-2 px-6 rounded hover:bg-[#872e2e] transition">
+    <i class="fa fa-arrow-left mr-2"></i> Kembali
+  </a>
+</div>
+
+
+
+
+
+</body>
+<script src="{{ url_for('static', filename='vendor/jquery/jquery.min.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+
+
+{% if labels and data %}
+<script>
+  const labels = JSON.parse('{{ labels | tojson | safe }}');
+  const data = JSON.parse('{{ data | tojson | safe }}');
+
+  const backgroundColors = [
+    '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',
+    '#FF9F40', '#26A69A', '#8D6E63', '#D4E157', '#BA68C8',
+    '#F06292', '#64B5F6', '#FFD54F', '#81C784', '#E57373',
+    '#4DD0E1', '#9575CD', '#AED581', '#FDD835', '#7986CB'
+  ];
+
+  const colors = backgroundColors.slice(0, data.length);
+
+  const similarityCtx = document.getElementById('similarityChart').getContext('2d');
+  new Chart(similarityCtx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Skor Kemiripan',
+        data: data,
+        backgroundColor: colors,
+        borderColor: colors,
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        title: {
+          display: true,
+          text: 'Query similarity with Document',
+          font: { style: 'italic', size: 16 }
+        },
+        legend: {
+          display: false
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 1,
+          title: {
+            display: true,
+            text: 'Similarity'
+          }
+        },
+        x: {
+          title: {
+            display: true,
+            text: 'Document'
+          }
+        }
+      }
+    }
+  });
+</script>
+{% endif %}
+
+</html>

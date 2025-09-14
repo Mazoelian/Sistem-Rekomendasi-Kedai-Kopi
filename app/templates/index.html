@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+        <title>{% block title %}Tes{% endblock title %}</title>
+        <style>
+          @import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+          
+          @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap');
+
+          @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+    
+          body {
+            font-family: "Poppins", sans-serif;
+            background-color: #343131;
+          }
+
+          .font-caveat {
+            font-family: 'Caveat', cursive;
+          }
+
+          .font-pacifico {
+            font-family: 'Pacifico', cursive;
+          }
+        </style>
+      </head>
+<body>
+    <!-- Navbar -->
+    <nav class="rounded-lg  shadow-lg overflow-hidden p-2  border-slate-200 shadow-slate-950/5 sticky top-0 mx-auto w-full max-w-screen-xl z-50" style="background-color: #343131;">
+        <div class="grid grid-cols-1 items-center"><a href="#" class="font-caveat antialiased text-center ml-2 mr-2 block py-1 text-2xl font-bold" style="color: #EEDF7A;"><i class="fa-solid fa-mug-hot me-1"></i><span class="font-caveat text-white">Sistem Rekomendasi </span>Coffeshops</a>
+          <!-- <hr class="ml-1 mr-1.5 hidden h-5 w-px border-l border-t-0 border-secondary-dark lg:block" />
+          <a href="/admin" class="inline-flex border font-sans font-medium text-center transition-all duration-300 ease-in disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed data-[shape=pill]:rounded-full data-[width=full]:w-full focus:shadow-none text-sm rounded-md py-1 px-2 shadow-sm hover:shadow bg-slate-800 border-slate-800 text-slate-50 hover:bg-slate-700 hover:border-slate-700 md:block ml-auto">Masuk</a> -->
+        
+        </div>
+      </nav>
+    <!-- End Navbar -->
+
+    <!-- Hero -->
+<section class="relative py-24 sm:py-28 lg:py-32  bg-cover bg-center bg-no-repeat" style="background-image: url('/static/img/hero1.jpg'); max-height: 90vh; overflow: hidden;">
+  <!-- Overlay -->
+  <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+
+  <div class="relative z-10 mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 md:items-center gap-8">
+      
+      <div >
+        <div class="max-w-lg">
+          <h2 class="text-3xl sm:text-4xl font-bold text-white leading-relaxed">
+            Rekomendasi <span class="text-[#EEDF7A] font-pacifico">Kedai Kopi </span>
+            Sesuai Selera Anda
+          </h2>
+
+          <p class="mt-4 mb-4 text-white text-sm sm:text-base">
+            Sistem ini membantu Anda menemukan kedai kopi yang sesuai preferensi dengan menganalisis ulasan Google Maps. Kata kunci hasil analisis digunakan untuk menghitung kemiripan dan menghasilkan rekomendasi kedai kopi paling relevan untuk anda.
+          </p>
+
+          <!-- Tombol Cari Kedai -->
+            <button onclick="tampilKedai()"
+              type="button"
+              class="text-[#343131] mt-2 bg-gradient-to-r from-[#EEDF7A] to-[#D8A25E] hover:bg-gradient-to-l font-bold  focus:outline-none rounded-lg text-sm px-5 py-2.5 text-center"
+              data-ripple-dark="light"
+            >
+             <i class="fa-solid fa-magnifying-glass"></i>
+              Cari Kedai
+            </button>
+        </div>
+      </div>
+
+      <!-- Tambahkan gambar jika perlu -->
+      <!-- 
+      <div class="relative flex items-center justify-center">
+        <img src="/static/img/kopi.jpg" alt="kopi" class="rounded-lg w-11/12 h-full object-cover shadow-lg" />
+      </div>
+      -->
+      
+    </div>
+  </div>
+  
+</section>
+
+  <!-- Akhir Hero -->
+
+  <!-- Kata Kunci -->
+ <section id="keywords" class="{% if rekomendasi %}block{% else %}hidden{% endif %}">
+  <div class="container py-2 mx-auto px-4 ">
+    <div class="flex flex-col justify-start overflow-hidden mb-6">
+            <!-- Judul Paling Populer -->
+            <h1 class="text-2xl font-extrabold mx-auto pt-5 pb-2 text-transparent bg-clip-text bg-gradient-to-r from-[#EEDF7A] to-[#D8A25E] relative">
+              Kata Kunci
+              <!-- Garis Dekoratif di Bawah Judul -->
+              <span class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-yellow-500 to-red-500 rounded-full"></span>
+            </h1>
+          
+            <!-- Deskripsi -->
+            <p class="text-[#EEDF7A] text-left mx-auto text-sm leading-relaxed max-w-lg px-6 py-1">
+              Kata kunci populer dari ulasan pengguna.
+            </p>
+          </div>  
+
+    <!-- PREVIEW PILIHAN -->
+    <div id="preview-kata-kunci" class="text-slate-800 font-semibold text-sm bg-amber-100 border border-amber-300 px-4 py-2  max-w-5xl text-center mx-auto rounded-t-lg">
+      Kamu belum memilih kata kunci apa pun.
+    </div>
+
+    <!-- Card Kata Kunci -->
+    <div class="bg-[#D8A25E] rounded-b-lg shadow-lg p-6 max-w-5xl mx-auto">
+      <form id="form-kata-kunci" method="POST" action="/rekomendasi">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          {% for keyword in keywords %}
+            <div class="inline-flex items-center">
+              <label class="flex items-center cursor-pointer relative text-white" for="keyword-{{ loop.index }}">
+                <input 
+                  type="checkbox" 
+                  name="keywords" 
+                  value="{{ keyword.keyword }}" 
+                  id="keyword-{{ loop.index }}"
+                  {% if keyword.keyword in request.form.getlist('keywords') %}checked{% endif %}
+                  class="peer h-5 w-5 cursor-pointer transition-all appearance-none rounded shadow-sm border border-white  checked:bg-slate-800 checked:border-slate-800" 
+                />
+                <span class="absolute text-white opacity-0 peer-checked:opacity-100 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                  ✔
+                </span>
+              </label>
+              <label class="cursor-pointer ml-2 text-white font-medium text-sm" for="keyword-{{ loop.index }}">
+                {{ keyword.keyword }}
+              </label>
+            </div>
+          {% endfor %}
+        </div>
+        
+
+        <!-- Tombol -->
+        <div class="mt-6 flex flex-wrap gap-3 justify-center">
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md shadow-md">
+            Hitung Rekomendasi
+          </button>
+          <button type="button" onclick="resetPilihan()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md shadow-md">
+            Reset Pilihan
+          </button>
+        </div>
+        
+      </form>
+      
+    </div>
+    
+  </div>
+  
+</section>
+
+
+   <!-- End Kata Kunci -->
+
+   <!-- Rekomendasi -->
+  <section id="rekomendasi" class="{% if not rekomendasi %}hidden{% endif %}">
+    <div class="container py-2 mx-auto px-4">
+        <div class="flex flex-col justify-start overflow-hidden mb-6 " data-aos="fade-left" data-aos-duration="1000" data-aos-delay="200">
+            <!-- Judul Paling Populer -->
+            <h1 class="text-2xl font-extrabold mx-auto pt-5 pb-2 text-transparent bg-clip-text bg-gradient-to-r from-[#EEDF7A] to-[#D8A25E] relative">
+              Hasil Rekomendasi
+              <!-- Garis Dekoratif di Bawah Judul -->
+              <span class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-yellow-500 to-red-500 rounded-full"></span>
+            </h1>
+          
+            <!-- Deskripsi -->
+            <p class="text-[#EEDF7A] text-left mx-auto text-sm leading-relaxed max-w-lg px-6 py-1">
+              Rekomendasi kedai kopi terbaik untuk anda.
+            </p>
+          </div>
+
+  {% if rekomendasi %}      
+  <!-- Baris Pertama -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    {% for item in rekomendasi[:3] %}
+      <div class="w-full bg-[#D8A25E] border border-[#D8A25E] rounded-lg shadow-lg overflow-hidden hover:scale-105 hover:shadow-xl transition duration-300"
+          style="border-top-right-radius: 0; border-bottom-left-radius: 0; border-top-left-radius: 3rem; border-bottom-right-radius: 3rem;">
+        <img class="w-full h-48 object-cover transition duration-300 hover:brightness-90"
+            style="border-top-right-radius: 0; border-bottom-left-radius: 0;"
+            src="{{ url_for('static', filename='uploads/' + item.foto_kedai.split('/')[-1]) }}"
+            alt="{{ item.nama_kedai }}">
+
+            <!-- Nama Kedai dan Nomor  -->
+        <div class="p-5 space-y-2">
+          <div class="flex items-center gap-2">
+          <span class="inline-block bg-white text-[#D8A25E] font-bold rounded-full px-2 py-1 text-xs shadow">
+            {{ loop.index }}
+          </span>
+          <h5 class="text-lg font-bold text-gray-900">
+            {{ item.nama_kedai }}
+          </h5>
+        </div>
+        <!-- End Nama Kedai -->
+
+        <!-- Kemiripan -->
+         <div>
+          <div class="bar-wrapper" data-similarity="{{ item.similarity }}">
+            <p class="text-sm text-gray-800 mb-1">Kemiripan: {{ item.similarity }}%</p>
+            <div class="w-full bg-gray-300 rounded-full h-2.5">
+              <div class="bar-fill bg-[#A04747] h-2.5 rounded-full transition-all duration-500"></div>
+            </div>
+          </div>
+        </div>
+        <!-- End Kemiripan -->
+
+        <!-- Kata Cocok -->
+          {% if item.kata_cocok %}
+            <p class="text-xs text-gray-800">
+              Cocok dengan:
+              <span class="font-semibold text-black">
+                {{ item.kata_cocok | join(', ') }}
+              </span>
+            </p>
+          {% else %}
+            <p class="text-xs text-gray-500 italic">Tidak ada kata kunci yang cocok</p>
+          {% endif %}
+            <!-- End Kata Cocok -->
+
+            <!-- Link -->
+          <a href="{{ item.link_kedai }}" target="_blank"
+            class="mt-4 inline-flex items-center gap-2 bg-gradient-to-r from-black to-gray-800 text-[#D8A25E] text-sm px-4 py-2 rounded-lg shadow hover:from-gray-800 hover:to-black transition-all duration-300">
+            <i class="fa-solid fa-location-arrow text-[#D8A25E]"></i> Lihat Kedai
+          </a>
+          <!-- End Link -->
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Baris Kedua: Dua kartu ditengah -->
+  <div class="flex flex-col md:flex-row justify-center gap-6 mt-6">
+    {% for item in rekomendasi[3:] %}
+      <div class="w-full max-w-sm bg-[#D8A25E] border border-[#D8A25E] rounded-lg shadow-lg overflow-hidden hover:scale-105 hover:shadow-xl transition duration-300"
+          style="border-top-right-radius: 0; border-bottom-left-radius: 0; border-top-left-radius: 3rem; border-bottom-right-radius: 3rem;">
+        <img class="w-full h-48 object-cover transition duration-300 hover:brightness-90"
+            style="border-top-right-radius: 0; border-bottom-left-radius: 0;"
+            src="{{ url_for('static', filename='uploads/' + item.foto_kedai.split('/')[-1]) }}"
+            alt="{{ item.nama_kedai }}">
+        <div class="p-5 space-y-2">
+          <div class="flex items-center gap-2">
+          <span class="inline-block bg-white text-[#D8A25E] font-bold rounded-full px-2 py-1 text-xs shadow">
+            {{ loop.index + 3 }}
+          </span>
+          <h5 class="text-lg font-bold text-gray-900">
+            {{ item.nama_kedai }}
+          </h5>
+        </div>
+        
+          <div>
+          <div class="bar-wrapper" data-similarity="{{ item.similarity }}">
+            <p class="text-sm text-gray-800 mb-1">Kemiripan: {{ item.similarity }}%</p>
+            <div class="w-full bg-gray-300 rounded-full h-2.5">
+              <div class="bar-fill bg-[#A04747] h-2.5 rounded-full transition-all duration-500"></div>
+            </div>
+          </div>
+        </div>
+
+          <!-- Kata Cocok -->
+          {% if item.kata_cocok %}
+            <p class="text-xs text-gray-700">
+              Cocok dengan:
+              <span class="font-semibold text-black">
+                {{ item.kata_cocok | join(', ') }}
+              </span>
+            </p>
+          {% else %}
+            <p class="text-xs text-gray-500 italic">Tidak ada kata kunci yang cocok</p>
+          {% endif %}
+            <!-- End Kata Cocok -->
+
+          <!-- Link -->
+          <a href="{{ item.link_kedai }}" target="_blank"
+            class="mt-4 inline-flex items-center gap-2 bg-gradient-to-r from-black to-gray-800 text-[#D8A25E] text-sm px-4 py-2 rounded-lg shadow hover:from-gray-800 hover:to-black transition-all duration-300">
+            <i class="fa-solid fa-location-arrow text-[#D8A25E]"></i> Lihat Kedai
+          </a>
+          <!-- End Link -->
+        </div>
+        
+      </div>
+    {% endfor %}
+  </div>
+
+{% endif %}
+      <div class="text-center mt-8">
+          <a href="{{ url_for('perhitungan_manual') }}" target="_blank"
+            class="bg-yellow-500 text-black px-4 py-2 rounded-full hover:bg-yellow-600 transition inline-block font-semibold">
+            <i class="fa-solid fa-calculator mr-2"></i> Lihat Perhitungan Manual
+          </a>
+        </div>
+    </div>
+  </section>
+    <!-- End Rekomendasi -->
+
+</body>
+<!-- Maksimal hanya 5 kata kunci -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const max = 5;
+      const boxes = document.querySelectorAll('input[type="checkbox"][name="keywords"]');
+    
+      boxes.forEach(cb => {
+        cb.addEventListener("change", () => {
+          const total = document.querySelectorAll('input[name="keywords"]:checked').length;
+          if (total > max) {
+            cb.checked = false;
+            alert(`Maksimal hanya ${max} kata kunci yang bisa dipilih.`);
+          }
+        });
+      });
+    });
+    </script>
+
+    <!-- Preview Kata Kunci -->
+    <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const checkboxes = document.querySelectorAll('input[name="keywords"]');
+    const preview = document.getElementById('preview-kata-kunci');
+
+    function updatePreview() {
+      const selected = [...checkboxes]
+        .filter(cb => cb.checked)
+        .map(cb => cb.value);
+
+      preview.textContent = selected.length > 0
+        ? `Kamu memilih: ${selected.join(', ')}`
+        : 'Kamu belum memilih kata kunci apa pun.';
+    }
+
+    updatePreview();
+
+    checkboxes.forEach(cb => cb.addEventListener('change', updatePreview));
+  });
+</script>
+
+<!-- Scroll ke Kata Kunci -->
+<script>
+  function tampilKedai() {
+    const section = document.getElementById('keywords');
+    section.classList.remove('hidden');
+    section.scrollIntoView({ behavior: 'smooth' });
+  }
+</script>
+
+<!-- Scroll ke Rekomendasi -->
+<script>
+  window.addEventListener('DOMContentLoaded', function () {
+    const rekomSection = document.getElementById('rekomendasi');
+    if (rekomSection && !rekomSection.classList.contains('hidden')) {
+      setTimeout(() => {
+        rekomSection.scrollIntoView({ behavior: 'smooth' });
+      }, 300);
+    }
+  });
+</script>
+
+<!-- Reset Kata Kunci -->
+<script>
+function resetPilihan() {
+  // Hapus centang semua
+  const checkboxes = document.querySelectorAll('input[name="keywords"]');
+  checkboxes.forEach(cb => cb.checked = false);
+
+
+
+  // Reset preview teks
+  const preview = document.getElementById('preview-kata-kunci');
+  preview.textContent = 'Kamu belum memilih kata kunci apa pun.';
+
+  // Sembunyikan hasil rekomendasi
+  const rekomendasi = document.getElementById('rekomendasi');
+  rekomendasi.classList.add('hidden');
+
+  // Scroll balik ke atas (opsional)
+  const keywordSection = document.getElementById('keywords');
+  keywordSection.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('form-kata-kunci');
+
+  form.addEventListener('submit', function (e) {
+    const selected = [...document.querySelectorAll('input[name="keywords"]:checked')];
+    if (selected.length === 0) {
+      e.preventDefault(); // cegah form terkirim
+      alert('Pilih minimal 1 kata kunci.');
+      return;
+    }
+  });
+});
+</script>
+
+<!-- Progress Bar -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.bar-wrapper').forEach(el => {
+      const sim = el.getAttribute('data-similarity');
+      const bar = el.querySelector('.bar-fill');
+      if (bar && sim) {
+        bar.style.width = sim + '%';
+      }
+    });
+  });
+</script>
+
+</html>
